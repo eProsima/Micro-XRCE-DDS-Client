@@ -225,6 +225,17 @@ size_t read_tcp_data(
             }
             case UXR_TCP_SIZE_READ:
             {
+                if (transport->input_buffer.msg_size > sizeof(transport->input_buffer.buffer))
+                {
+                    // The peer announced a frame bigger than the input buffer,
+                    // drop the connection instead of reading it
+                    uxr_disconnect_tcp_platform(&transport->platform);
+                    transport->input_buffer.state = UXR_TCP_BUFFER_EMPTY;
+                    error_code = 1;
+                    exit_flag = true;
+                    break;
+                }
+
                 uint8_t errcode;
                 size_t bytes_received = uxr_read_tcp_data_platform(&transport->platform,
                                 transport->input_buffer.buffer,
