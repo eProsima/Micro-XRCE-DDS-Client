@@ -182,7 +182,9 @@ void uxr_print_message(
             case SUBMESSAGE_ID_CREATE_CLIENT:
             {
                 initial_log_time = uxr_millis();
+                // No storage for strings: zeroing leaves their pointers NULL, so a property is rejected.
                 CREATE_CLIENT_Payload payload;
+                memset(&payload, 0, sizeof(payload));
                 uxr_deserialize_CREATE_CLIENT_Payload(&ub, &payload);
                 print_create_client_submessage(color, &payload);
                 break;
@@ -191,7 +193,10 @@ void uxr_print_message(
             case SUBMESSAGE_ID_CREATE:
             {
                 char string_buffer[DATA_TO_STRING_BUFFER];
+                // Only the representation string has storage: zeroing leaves the other string pointers NULL,
+                // so a string anywhere else in the CREATE (e.g. a CLIENT property) is rejected.
                 CREATE_Payload payload;
+                memset(&payload, 0, sizeof(payload));
                 payload.object_representation._.participant.base.representation._.xml_string_represenatation =
                         string_buffer;
                 payload.object_representation._.publisher.base.representation._.string_represenatation = string_buffer;
@@ -235,7 +240,9 @@ void uxr_print_message(
 
             case SUBMESSAGE_ID_INFO:
             {
+                // No storage for strings: zeroing leaves their pointers NULL, so a string in the INFO is rejected.
                 INFO_Payload payload;
+                memset(&payload, 0, sizeof(payload));
                 uxr_deserialize_INFO_Payload(&ub, &payload);
                 print_info_submessage(color, &payload);
                 break;

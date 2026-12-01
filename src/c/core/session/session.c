@@ -20,6 +20,8 @@
 #include <uxr/client/profile/multithread/multithread.h>
 #include "../../profile/shared_memory/shared_memory_internal.h"
 
+#include <string.h>
+
 #ifdef UCLIENT_PROFILE_SHARED_MEMORY
 #define PROFILE_SHARED_MEMORY_ADD_SIZE 21
 #else
@@ -822,6 +824,12 @@ void write_submessage_acknack(
         const uxrSession* session,
         uxrStreamId id)
 {
+    // Only an input reliable stream the session has carries state to acknowledge.
+    if (id.index >= session->streams.input_reliable_size)
+    {
+        return;
+    }
+
     uint8_t acknack_buffer[ACKNACK_MAX_MSG_SIZE];
     ucdrBuffer ub;
     ucdr_init_buffer_origin_offset(&ub, acknack_buffer, ACKNACK_MAX_MSG_SIZE, 0u,
@@ -900,7 +908,10 @@ void read_stream(
                     read_submessage_list(session, &next_mb, stream_id);
                 }
             }
-            write_submessage_acknack(session, stream_id);
+            if (stream)
+            {
+                write_submessage_acknack(session, stream_id);
+            }
             break;
         }
         default:
@@ -1107,7 +1118,9 @@ void read_submessage_info(
         uxrSession* session,
         ucdrBuffer* submessage)
 {
+    // No storage for strings: zeroing leaves their pointers NULL, so a string in the INFO is rejected.
     INFO_Payload info_payload;
+    memset(&info_payload, 0, sizeof(info_payload));
 
     bool success = true;
 

@@ -87,8 +87,13 @@ unitary_test(ObjectId           session/ObjectId.cpp)
 unitary_test(Submessage         session/Submessage.cpp)
 unitary_test(SessionInfo        session/SessionInfo.cpp)
 unitary_test(Session            session/Session.cpp)
+unitary_test(MalformedInput     session/MalformedInput.cpp)
 unitary_test(WriteReadAccess    session/WriteReadAccess.cpp)
 unitary_test(Utils              session/Utils.cpp)
 unitary_test(DiscoveryTransport profile/DiscoveryTransport.cpp)
+if(UCLIENT_PROFILE_TCP)
+    unitary_test(TCPTransport       profile/TCPTransport.cpp)
+endif()
+
 target_link_libraries(DiscoveryTransport PRIVATE microxrcedds_client)
 
