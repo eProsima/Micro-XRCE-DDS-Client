@@ -66,7 +66,7 @@ if(UCLIENT_BUILD_TESTS)
             GIT_REPOSITORY
                 https://github.com/google/googletest.git
             GIT_TAG
-                release-1.11.0
+                release-1.12.1
             PREFIX
                 ${PROJECT_BINARY_DIR}/googletest
             INSTALL_DIR
