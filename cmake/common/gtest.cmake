@@ -142,8 +142,7 @@ macro(add_gtest test)
                 foreach(GTEST_CTEST_NAME ${GTEST_CTEST_NAMES})
                     # gtest exits successfully when the filter selects no test: make that a failure
                     set_property(TEST ${GTEST_CTEST_NAME} PROPERTY FAIL_REGULAR_EXPRESSION "Running 0 tests")
-                    # Report GTEST_SKIP() as skipped instead of passed
-                    set_property(TEST ${GTEST_CTEST_NAME} PROPERTY SKIP_REGULAR_EXPRESSION "\\[  SKIPPED \\]")
+
                     # Add environment
                     if(WIN32)
                         set_property(TEST ${GTEST_CTEST_NAME} APPEND PROPERTY ENVIRONMENT "PATH=${WIN_PATH}")

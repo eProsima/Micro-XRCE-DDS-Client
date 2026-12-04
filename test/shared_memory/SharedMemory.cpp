@@ -60,6 +60,10 @@ public:
 
     void TearDown() override
     {
+        if (IsSkipped())
+        {
+            return;
+        }
         ASSERT_NO_FATAL_FAILURE(uxr_delete_session(&session));
     }
 
@@ -923,9 +927,6 @@ TEST_P(SharedMemoryTest, SharedMemoryReqRepMultithread)
 
 TEST_P(SharedMemoryTest, SharedMemoryReqRepFragmentation)
 {
-#ifndef UCLIENT_PROFILE_MULTITHREAD
-    SKIP_TEST("Requires UCLIENT_PROFILE_MULTITHREAD");
-#else
     uxrObjectId requester_id = create_requester("shared_memory_reqres", "req_type", "res_type");
     create_replier("shared_memory_reqres", "req_type", "res_type");
 
@@ -1012,7 +1013,6 @@ TEST_P(SharedMemoryTest, SharedMemoryReqRepFragmentation)
 
     ASSERT_EQ(received_data, 2);
     free(data);
-#endif // ifndef UCLIENT_PROFILE_MULTITHREAD
 }
 
 #ifdef INSTANTIATE_TEST_SUITE_P
