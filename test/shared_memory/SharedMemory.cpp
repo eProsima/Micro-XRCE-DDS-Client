@@ -8,14 +8,6 @@
 #define HISTORY_SIZE            8
 #define SAMPLE_IDENTITY_SIZE    24
 
-// CTest registers every TEST_P found in this file, so a test that needs a profile missing from this
-// build must still exist and skip itself: a compiled out test would leave an entry that runs nothing.
-#ifdef GTEST_SKIP
-#define SKIP_TEST(reason) GTEST_SKIP() << reason
-#else
-#define SKIP_TEST(reason) return
-#endif // ifdef GTEST_SKIP
-
 inline bool operator ==(
         const uxrObjectId& lhs,
         const uxrObjectId& rhs)
@@ -60,10 +52,6 @@ public:
 
     void TearDown() override
     {
-        if (IsSkipped())
-        {
-            return;
-        }
         ASSERT_NO_FATAL_FAILURE(uxr_delete_session(&session));
     }
 
@@ -458,11 +446,9 @@ TEST_P(SharedMemoryTest, SharedMemoryPubSubSimpleAPI)
     ASSERT_EQ(received_topics, 1);
 }
 
+#ifdef UCLIENT_PROFILE_MULTITHREAD
 TEST_P(SharedMemoryTest, SharedMemoryPubSubMultithread)
 {
-#ifndef UCLIENT_PROFILE_MULTITHREAD
-    SKIP_TEST("Requires UCLIENT_PROFILE_MULTITHREAD");
-#else
     uxrObjectId datawriter_id_1 = create_datawriter("shared_memory_topic", "shared_memory_type");
     uxrObjectId datawriter_id_2 = create_datawriter("shared_memory_topic", "shared_memory_type");
     uxrObjectId datareader_id = create_datareaded("shared_memory_topic", "shared_memory_type");
@@ -519,8 +505,9 @@ TEST_P(SharedMemoryTest, SharedMemoryPubSubMultithread)
     publisher_3.join();
 
     ASSERT_EQ(received_topics, 300);
-#endif // ifndef UCLIENT_PROFILE_MULTITHREAD
 }
+
+#endif // ifdef UCLIENT_PROFILE_MULTITHREAD
 
 TEST_P(SharedMemoryTest, SharedMemory1Pub3Sub)
 {
@@ -837,11 +824,9 @@ TEST_P(SharedMemoryTest, SharedMemoryReqResSimpleAPI)
     ASSERT_EQ(received_res, 3);
 }
 
+#ifdef UCLIENT_PROFILE_MULTITHREAD
 TEST_P(SharedMemoryTest, SharedMemoryReqRepMultithread)
 {
-#ifndef UCLIENT_PROFILE_MULTITHREAD
-    SKIP_TEST("Requires UCLIENT_PROFILE_MULTITHREAD");
-#else
     uxrObjectId requester_id_1 = create_requester("shared_memory_reqres", "req_type", "res_type");
     uxrObjectId requester_id_2 = create_requester("shared_memory_reqres", "req_type", "res_type");
     uxrObjectId replier_id = create_replier("shared_memory_reqres", "req_type", "res_type");
@@ -922,8 +907,9 @@ TEST_P(SharedMemoryTest, SharedMemoryReqRepMultithread)
     requester_2.join();
     requester_3.join();
     ASSERT_EQ(received_request, req_data.size());
-#endif // ifndef UCLIENT_PROFILE_MULTITHREAD
 }
+
+#endif // ifdef UCLIENT_PROFILE_MULTITHREAD
 
 TEST_P(SharedMemoryTest, SharedMemoryReqRepFragmentation)
 {
