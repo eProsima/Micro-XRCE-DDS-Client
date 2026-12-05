@@ -506,6 +506,7 @@ TEST_P(SharedMemoryTest, SharedMemoryPubSubMultithread)
 
     ASSERT_EQ(received_topics, 300);
 }
+
 #endif // ifdef UCLIENT_PROFILE_MULTITHREAD
 
 TEST_P(SharedMemoryTest, SharedMemory1Pub3Sub)
@@ -908,6 +909,8 @@ TEST_P(SharedMemoryTest, SharedMemoryReqRepMultithread)
     ASSERT_EQ(received_request, req_data.size());
 }
 
+#endif // ifdef UCLIENT_PROFILE_MULTITHREAD
+
 TEST_P(SharedMemoryTest, SharedMemoryReqRepFragmentation)
 {
     uxrObjectId requester_id = create_requester("shared_memory_reqres", "req_type", "res_type");
@@ -997,7 +1000,6 @@ TEST_P(SharedMemoryTest, SharedMemoryReqRepFragmentation)
     ASSERT_EQ(received_data, 2);
     free(data);
 }
-#endif // ifdef UCLIENT_PROFILE_MULTITHREAD
 
 #ifdef INSTANTIATE_TEST_SUITE_P
 #define GTEST_INSTANTIATE_TEST_MACRO(x, y, z, w) INSTANTIATE_TEST_SUITE_P(x, y, z, w)

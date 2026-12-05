@@ -66,13 +66,14 @@ if(UCLIENT_BUILD_TESTS)
             GIT_REPOSITORY
                 https://github.com/google/googletest.git
             GIT_TAG
-                release-1.11.0
+                release-1.12.1
             PREFIX
                 ${PROJECT_BINARY_DIR}/googletest
             INSTALL_DIR
                 ${PROJECT_BINARY_DIR}/temp_install/googletest
             CMAKE_ARGS
                 -DCMAKE_INSTALL_PREFIX:PATH=<INSTALL_DIR>
+                -DCMAKE_DEBUG_POSTFIX:STRING=d
                 $<$<PLATFORM_ID:Windows>:-Dgtest_force_shared_crt:BOOL=ON>
             BUILD_COMMAND
                 COMMAND ${CMAKE_COMMAND} --build <BINARY_DIR> --config Release --target install
