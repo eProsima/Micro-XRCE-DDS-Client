@@ -132,6 +132,45 @@ jobs:
           comment_mode: failures
           comment_title: "Linux Tests Results"
 
+  multithread:
+    name: Multithread Tests
+    # Runs the gtests and memcheck with UCLIENT_PROFILE_MULTITHREAD=ON
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install CMake and prerequisites
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential valgrind
+
+          # CMake 3.31.8
+          CMAKE_VER=3.31.8
+          curl -L "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VER}/cmake-${CMAKE_VER}-linux-x86_64.tar.gz" -o cmake-${CMAKE_VER}.tgz
+          sudo tar -C /opt -xzf cmake-${CMAKE_VER}.tgz
+          echo "/opt/cmake-${CMAKE_VER}-linux-x86_64/bin" >> "$GITHUB_PATH"
+
+      - name: Configure
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DUCLIENT_BUILD_TESTS=ON \
+            -DUCLIENT_VERBOSE_SERIALIZATION=ON \
+            -DUCLIENT_VERBOSE_MESSAGE=ON \
+            -DGTEST_INDIVIDUAL=ON \
+            -DUCLIENT_PROFILE_MULTITHREAD=ON
+
+      - name: Build
+        run: cmake --build build -j"$(nproc)"
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --no-tests=error -j"$(nproc)"
+
+      - name: Memcheck
+        run: ctest --test-dir build -T MemCheck --output-on-failure -j"$(nproc)"
+
   uncrustify:
     name: Uncrustify check
     runs-on: ubuntu-24.04
