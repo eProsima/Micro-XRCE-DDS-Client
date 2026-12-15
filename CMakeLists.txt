@@ -148,6 +148,8 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     set(UCLIENT_PLATFORM_WINDOWS ON)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     set(UCLIENT_PLATFORM_MACOS ON)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "QNX")
+    set(UCLIENT_PLATFORM_QNX ON)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Generic")
     if(PLATFORM_NAME STREQUAL "nuttx")
         set(UCLIENT_PLATFORM_NUTTX ON)
@@ -162,7 +164,7 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Generic")
     endif()
 endif()
 
-if(UCLIENT_PLATFORM_LINUX OR UCLIENT_PLATFORM_MACOS OR UCLIENT_PLATFORM_NUTTX OR UCLIENT_PLATFORM_ZEPHYR)
+if(UCLIENT_PLATFORM_LINUX OR UCLIENT_PLATFORM_MACOS OR UCLIENT_PLATFORM_QNX OR UCLIENT_PLATFORM_NUTTX OR UCLIENT_PLATFORM_ZEPHYR)
     set(UCLIENT_PLATFORM_POSIX ON)
 endif()
 
@@ -361,6 +363,7 @@ target_link_libraries(${PROJECT_NAME}
     PUBLIC
         microcdr
         $<$<BOOL:$<PLATFORM_ID:Windows>>:ws2_32>
+        $<$<BOOL:$<PLATFORM_ID:QNX>>:socket>
     PRIVATE
         $<$<BOOL:$<PLATFORM_ID:Linux>>:rt>
         $<$<BOOL:$<PLATFORM_ID:Linux>>:${CMAKE_THREAD_LIBS_INIT}>
@@ -452,9 +455,11 @@ if(UCLIENT_BUILD_TESTS)
     include(CTest)
 
     add_subdirectory(test/unitary)
-    if(UCLIENT_PLATFORM_LINUX)
+    if(UCLIENT_PLATFORM_LINUX OR UCLIENT_PLATFORM_QNX)
         add_subdirectory(test/transport/custom_comm)
         add_subdirectory(test/transport/serial_comm)
+    endif()
+    if(UCLIENT_PLATFORM_LINUX)
         add_subdirectory(test/shared_memory)
     endif()
 endif()
