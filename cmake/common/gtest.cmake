@@ -89,8 +89,9 @@ macro(add_gtest test)
 
         # One CTest entry per test in the executable, including each instance of a value-parameterized
         # test. The tests are listed by running the executable after it is built, so only compiled tests
-        # get an entry.
-        gtest_discover_tests(${test})
+        # get an entry. Hitting the discovery timeout fails the build, so allow more than the 5 s default
+        # for busy CI runners.
+        gtest_discover_tests(${test} DISCOVERY_TIMEOUT 60)
     else()
         add_test(NAME ${test} COMMAND ${test})
 

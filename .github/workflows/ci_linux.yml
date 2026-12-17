@@ -17,7 +17,7 @@ permissions:
 jobs:
   build-test-style-cover:
     name: Build, Tests, and Coverage
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
@@ -135,7 +135,7 @@ jobs:
   multithread:
     name: Multithread Tests
     # Runs the gtests and memcheck with UCLIENT_PROFILE_MULTITHREAD=ON
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout
