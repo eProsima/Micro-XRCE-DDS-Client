@@ -192,3 +192,26 @@ TEST_F(CustomComm, FatigueTest)
 
     ASSERT_EQ(recv_counter, sent_counter);
 }
+
+TEST_F(CustomComm, TruncatedFrameTest)
+{
+    // A frame with a one-octet payload, cut short before its last CRC octet.
+    const uint8_t frame[] = {UXR_FRAMING_BEGIN_FLAG, 0x00, 0x00, 0x01, 0x00, 0xAB, 0x41};
+    uint8_t output_msg[3] = {11, 11, 89};
+    uint8_t* input_msg;
+    size_t input_msg_len;
+
+    // Cut the frame after each octet: the next frame must still be received.
+    for (size_t cut = 1; cut <= sizeof(frame); ++cut)
+    {
+        for (size_t i = 0; i < cut; ++i)
+        {
+            ASSERT_EQ(buffer.write(frame[i]), 0);
+        }
+
+        ASSERT_TRUE(master_.comm.send_msg(&master_, output_msg, sizeof(output_msg)));
+        ASSERT_TRUE(slave_.comm.recv_msg(&slave_, &input_msg, &input_msg_len, 10)) << "cut after " << cut;
+        ASSERT_EQ(input_msg_len, sizeof(output_msg));
+        ASSERT_EQ(memcmp(output_msg, input_msg, sizeof(output_msg)), 0);
+    }
+}
