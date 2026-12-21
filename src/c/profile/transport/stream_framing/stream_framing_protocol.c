@@ -135,7 +135,8 @@ bool uxr_framing_write_transport(
     {
         last_written = write_cb(cb_arg, &framing_io->wb[bytes_written], framing_io->wb_pos - bytes_written, errcode);
         bytes_written += last_written;
-    } while (bytes_written < framing_io->wb_pos && 0 < last_written);
+    }
+    while (bytes_written < framing_io->wb_pos && 0 < last_written);
 
     if (bytes_written == framing_io->wb_pos)
     {
@@ -354,20 +355,17 @@ size_t uxr_read_framed_msg(
                         framing_io->state = (octet == framing_io->local_addr) ? UXR_FRAMING_READING_LEN_LSB :
                                 UXR_FRAMING_UNINITIALIZED;
                     }
+                    else if (UXR_FRAMING_BEGIN_FLAG == octet)
+                    {
+                        framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
+                    }
                     else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 3))
                     {
 
                     }
                     else
                     {
-                        if (UXR_FRAMING_BEGIN_FLAG == octet)
-                        {
-                            framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
-                        }
-                        else
-                        {
-                            exit_cond = true;
-                        }
+                        exit_cond = true;
                     }
                     break;
                 }
@@ -378,20 +376,17 @@ size_t uxr_read_framed_msg(
                         framing_io->msg_len = octet;
                         framing_io->state = UXR_FRAMING_READING_LEN_MSB;
                     }
+                    else if (UXR_FRAMING_BEGIN_FLAG == octet)
+                    {
+                        framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
+                    }
                     else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 2))
                     {
 
                     }
                     else
                     {
-                        if (UXR_FRAMING_BEGIN_FLAG == octet)
-                        {
-                            framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
-                        }
-                        else
-                        {
-                            exit_cond = true;
-                        }
+                        exit_cond = true;
                     }
                     break;
                 }
@@ -412,20 +407,17 @@ size_t uxr_read_framed_msg(
                             framing_io->state = UXR_FRAMING_READING_PAYLOAD;
                         }
                     }
+                    else if (UXR_FRAMING_BEGIN_FLAG == octet)
+                    {
+                        framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
+                    }
                     else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 1))
                     {
 
                     }
                     else
                     {
-                        if (UXR_FRAMING_BEGIN_FLAG == octet)
-                        {
-                            framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
-                        }
-                        else
-                        {
-                            exit_cond = true;
-                        }
+                        exit_cond = true;
                     }
                     break;
                 }
@@ -468,20 +460,17 @@ size_t uxr_read_framed_msg(
                         framing_io->msg_crc = octet;
                         framing_io->state = UXR_FRAMING_READING_CRC_MSB;
                     }
+                    else if (UXR_FRAMING_BEGIN_FLAG == octet)
+                    {
+                        framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
+                    }
                     else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 2))
                     {
 
                     }
                     else
                     {
-                        if (UXR_FRAMING_BEGIN_FLAG == octet)
-                        {
-                            framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
-                        }
-                        else
-                        {
-                            exit_cond = true;
-                        }
+                        exit_cond = true;
                     }
                     break;
                 }
@@ -498,20 +487,17 @@ size_t uxr_read_framed_msg(
                         }
                         exit_cond = true;
                     }
+                    else if (UXR_FRAMING_BEGIN_FLAG == octet)
+                    {
+                        framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
+                    }
                     else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 1))
                     {
 
                     }
                     else
                     {
-                        if (UXR_FRAMING_BEGIN_FLAG == octet)
-                        {
-                            framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
-                        }
-                        else
-                        {
-                            exit_cond = true;
-                        }
+                        exit_cond = true;
                     }
                     break;
                 }
