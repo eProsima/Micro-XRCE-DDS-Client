@@ -447,6 +447,32 @@ TEST_F(OutputReliableStreamTest, HeartbeatWhenPolledFasterThanInterval)
     EXPECT_EQ(4u, stream.next_heartbeat_tries);
 }
 
+TEST_F(OutputReliableStreamTest, HeartbeatDeadlineNotMovedByEarlyPolls)
+{
+    // One sent, unacknowledged message is enough to arm the heartbeat timer.
+    ucdrBuffer ub;
+    (void) uxr_prepare_reliable_buffer_to_write(&stream, SUBMESSAGE_SIZE, &ub);
+    uint8_t* message; size_t length; uxrSeqNum seq_num;
+    ASSERT_TRUE(uxr_prepare_next_reliable_buffer_to_send(&stream, &message, &length, &seq_num));
+
+    // First call arms the timer: no heartbeat, deadline one interval ahead.
+    ASSERT_FALSE(uxr_update_output_stream_heartbeat_timestamp(&stream, 0));
+    int64_t expected_deadline = MIN_HEARTBEAT_TIME_INTERVAL;
+    ASSERT_EQ(expected_deadline, stream.next_heartbeat_timestamp);
+
+    for (int64_t now = 1; now <= MIN_HEARTBEAT_TIME_INTERVAL * 3; ++now)
+    {
+        const bool due = now >= expected_deadline;
+        ASSERT_EQ(due, uxr_update_output_stream_heartbeat_timestamp(&stream, now)) << "now = " << now;
+        if (due)
+        {
+            expected_deadline = now + MIN_HEARTBEAT_TIME_INTERVAL;
+        }
+        // A call with no heartbeat due must leave the deadline where it was.
+        ASSERT_EQ(expected_deadline, stream.next_heartbeat_timestamp) << "now = " << now;
+    }
+}
+
 TEST_F(OutputReliableStreamTest, AcknackProcessNoLost)
 {
     ucdrBuffer ub;
