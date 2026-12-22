@@ -72,6 +72,7 @@ static bool recv_custom_msg(
     if (transport->framing)
     {
 #ifdef UCLIENT_PROFILE_STREAM_FRAMING
+        int64_t deadline = uxr_millis() + timeout;
         do
         {
             bytes_read = uxr_read_framed_msg(&transport->framing_io,
@@ -80,11 +81,10 @@ static bool recv_custom_msg(
                             transport->buffer,
                             sizeof(transport->buffer),
                             &remote_addr,
-                            &timeout,
+                            deadline,
                             &errcode);
-
         }
-        while ((0 == bytes_read) && (0 < timeout));
+        while ((0 == bytes_read) && (uxr_millis() < deadline));
 #endif  // ifdef UCLIENT_PROFILE_STREAM_FRAMING
     }
     else
