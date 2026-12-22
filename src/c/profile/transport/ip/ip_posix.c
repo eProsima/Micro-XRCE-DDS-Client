@@ -16,9 +16,7 @@
 #include <uxr/client/config.h>
 
 #include <arpa/inet.h>
-#if defined(UCLIENT_PLATFORM_POSIX_NOPOLL)
 #include <sys/socket.h>
-#endif /* if defined(UCLIENT_PLATFORM_POSIX) */
 
 bool uxr_ip_to_locator(
         char const* ip,

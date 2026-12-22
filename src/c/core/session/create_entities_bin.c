@@ -19,6 +19,7 @@ uint16_t uxr_buffer_create_participant_bin(
         uint8_t mode)
 {
     CREATE_Payload payload;
+    memset(&payload, 0, sizeof(payload));
     payload.object_representation.kind = DDS_XRCE_OBJK_PARTICIPANT;
     payload.object_representation._.participant.domain_id = (int16_t)domain_id;
     payload.object_representation._.participant.base.representation.format = DDS_XRCE_REPRESENTATION_IN_BINARY;
@@ -52,6 +53,7 @@ uint16_t uxr_buffer_create_topic_bin(
         uint8_t mode)
 {
     CREATE_Payload payload;
+    memset(&payload, 0, sizeof(payload));
     payload.object_representation.kind = DDS_XRCE_OBJK_TOPIC;
     uxr_object_id_to_raw(participant_id, payload.object_representation._.topic.participant_id.data);
     payload.object_representation._.topic.base.representation.format = DDS_XRCE_REPRESENTATION_IN_BINARY;
@@ -81,6 +83,7 @@ uint16_t uxr_buffer_create_publisher_bin(
         uint8_t mode)
 {
     CREATE_Payload payload;
+    memset(&payload, 0, sizeof(payload));
     payload.object_representation.kind = DDS_XRCE_OBJK_PUBLISHER;
     uxr_object_id_to_raw(participant_id, payload.object_representation._.publisher.participant_id.data);
     payload.object_representation._.publisher.base.representation.format = DDS_XRCE_REPRESENTATION_IN_BINARY;
@@ -106,6 +109,7 @@ uint16_t uxr_buffer_create_subscriber_bin(
         uint8_t mode)
 {
     CREATE_Payload payload;
+    memset(&payload, 0, sizeof(payload));
     payload.object_representation.kind = UXR_SUBSCRIBER_ID;
     uxr_object_id_to_raw(participant_id, payload.object_representation._.subscriber.participant_id.data);
     payload.object_representation._.subscriber.base.representation.format = DDS_XRCE_REPRESENTATION_IN_BINARY;
@@ -133,6 +137,7 @@ uint16_t uxr_buffer_create_datawriter_bin(
         uint8_t mode)
 {
     CREATE_Payload payload;
+    memset(&payload, 0, sizeof(payload));
     payload.object_representation.kind = UXR_DATAWRITER_ID;
     uxr_object_id_to_raw(publisher_id, payload.object_representation._.data_writer.publisher_id.data);
     payload.object_representation._.data_writer.base.representation.format = DDS_XRCE_REPRESENTATION_IN_BINARY;
@@ -197,6 +202,7 @@ uint16_t uxr_buffer_create_datareader_bin(
         uint8_t mode)
 {
     CREATE_Payload payload;
+    memset(&payload, 0, sizeof(payload));
     payload.object_representation.kind = UXR_DATAREADER_ID;
     uxr_object_id_to_raw(subscriber_id, payload.object_representation._.data_reader.subscriber_id.data);
     payload.object_representation._.data_reader.base.representation.format = DDS_XRCE_REPRESENTATION_IN_BINARY;
@@ -268,6 +274,7 @@ uint16_t uxr_buffer_create_requester_bin(
     (void) qos;
 
     CREATE_Payload payload;
+    memset(&payload, 0, sizeof(payload));
     payload.object_representation.kind = UXR_REQUESTER_ID;
     uxr_object_id_to_raw(participant_id, payload.object_representation._.requester.participant_id.data);
     payload.object_representation._.requester.base.representation.format = DDS_XRCE_REPRESENTATION_IN_BINARY;
@@ -308,6 +315,7 @@ uint16_t uxr_buffer_create_replier_bin(
     (void) qos;
 
     CREATE_Payload payload;
+    memset(&payload, 0, sizeof(payload));
     payload.object_representation.kind = UXR_REPLIER_ID;
     uxr_object_id_to_raw(participant_id, payload.object_representation._.replier.participant_id.data);
     payload.object_representation._.replier.base.representation.format = DDS_XRCE_REPRESENTATION_IN_BINARY;

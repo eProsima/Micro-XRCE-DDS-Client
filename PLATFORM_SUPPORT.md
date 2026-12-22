@@ -45,3 +45,4 @@ Other Tier 3 OS:
 * FreeRTOS
 * Zephyr RTOS
 * NuttX
+* QNX

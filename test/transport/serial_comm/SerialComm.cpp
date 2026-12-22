@@ -29,7 +29,9 @@ int SerialComm::init()
         if (0 < fd_)
         {
             fcntl(fd_, F_SETFL, O_NONBLOCK);
+#ifdef F_SETPIPE_SZ
             fcntl(fd_, F_SETPIPE_SZ, 4096);
+#endif /* ifdef F_SETPIPE_SZ */
             if (!uxr_init_serial_transport(&master_, fd_, 1, 0) ||
                     !uxr_init_serial_transport(&slave_, fd_, 0, 1))
             {
