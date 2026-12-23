@@ -216,11 +216,12 @@ size_t uxr_framing_read_transport(
         uxrFramingIO* framing_io,
         uxr_read_cb read_cb,
         void* cb_arg,
-        int* timeout,
+        int64_t deadline,
         uint8_t* errcode,
         size_t max_size)
 {
-    int64_t time_init = uxr_millis();
+    int64_t remaining = deadline - uxr_millis();
+    int timeout = (0 < remaining) ? (int)remaining : 0;
 
     /* Compute read-buffer available size. */
     uint8_t av_len[2] = {
@@ -267,7 +268,7 @@ size_t uxr_framing_read_transport(
 
     if (0 < av_len[0])
     {
-        bytes_read[0] = read_cb(cb_arg, &framing_io->rb[framing_io->rb_head], av_len[0], *timeout, errcode);
+        bytes_read[0] = read_cb(cb_arg, &framing_io->rb[framing_io->rb_head], av_len[0], timeout, errcode);
         framing_io->rb_head = (uint8_t)((size_t)(framing_io->rb_head + bytes_read[0]) % sizeof(framing_io->rb));
         if (0 < bytes_read[0])
         {
@@ -279,8 +280,6 @@ size_t uxr_framing_read_transport(
         }
     }
 
-    *timeout -= (int)(uxr_millis() - time_init);
-    *timeout = (0 > *timeout) ? 0 : *timeout;
     return bytes_read[0] + bytes_read[1];
 }
 
@@ -291,14 +290,14 @@ size_t uxr_read_framed_msg(
         uint8_t* buf,
         size_t len,
         uint8_t* remote_addr,
-        int* timeout,
+        int64_t deadline,
         uint8_t* errcode)
 {
     size_t rv = 0;
 
     if (framing_io->rb_head == framing_io->rb_tail)
     {
-        uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 5);
+        uxr_framing_read_transport(framing_io, read_cb, cb_arg, deadline, errcode, 5);
     }
 
     if (framing_io->rb_tail != framing_io->rb_head)
@@ -335,7 +334,7 @@ size_t uxr_read_framed_msg(
                     {
                         framing_io->state = UXR_FRAMING_READING_DST_ADDR;
                     }
-                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 4))
+                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, deadline, errcode, 4))
                     {
 
                     }
@@ -359,7 +358,7 @@ size_t uxr_read_framed_msg(
                     {
                         framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
                     }
-                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 3))
+                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, deadline, errcode, 3))
                     {
 
                     }
@@ -380,7 +379,7 @@ size_t uxr_read_framed_msg(
                     {
                         framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
                     }
-                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 2))
+                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, deadline, errcode, 2))
                     {
 
                     }
@@ -411,7 +410,7 @@ size_t uxr_read_framed_msg(
                     {
                         framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
                     }
-                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 1))
+                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, deadline, errcode, 1))
                     {
 
                     }
@@ -441,7 +440,7 @@ size_t uxr_read_framed_msg(
                             framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
                         }
                         else if (0 <
-                                uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode,
+                                uxr_framing_read_transport(framing_io, read_cb, cb_arg, deadline, errcode,
                                 (size_t)((framing_io->msg_len - framing_io->msg_pos) + 2)))
                         {
 
@@ -464,7 +463,7 @@ size_t uxr_read_framed_msg(
                     {
                         framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
                     }
-                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 2))
+                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, deadline, errcode, 2))
                     {
 
                     }
@@ -491,7 +490,7 @@ size_t uxr_read_framed_msg(
                     {
                         framing_io->state = UXR_FRAMING_READING_SRC_ADDR;
                     }
-                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, timeout, errcode, 1))
+                    else if (0 < uxr_framing_read_transport(framing_io, read_cb, cb_arg, deadline, errcode, 1))
                     {
 
                     }

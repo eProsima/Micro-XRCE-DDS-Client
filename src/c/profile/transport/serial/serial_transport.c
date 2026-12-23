@@ -70,6 +70,7 @@ static bool recv_serial_msg(
     uint8_t remote_addr = 0x00;
     uint8_t errcode;
 
+    int64_t deadline = uxr_millis() + timeout;
     do
     {
         bytes_read = uxr_read_framed_msg(&transport->framing_io,
@@ -78,10 +79,10 @@ static bool recv_serial_msg(
                         transport->buffer,
                         sizeof(transport->buffer),
                         &remote_addr,
-                        &timeout,
+                        deadline,
                         &errcode);
     }
-    while ((0 == bytes_read) && (0 < timeout));
+    while ((0 == bytes_read) && (uxr_millis() < deadline));
 
     if ((0 < bytes_read) && (remote_addr == transport->remote_addr))
     {
