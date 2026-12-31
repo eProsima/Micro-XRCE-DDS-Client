@@ -50,7 +50,10 @@ bool send_tcp_msg(
     do
     {
         uint8_t errcode;
-        size_t send_rv = uxr_write_tcp_data_platform(&transport->platform, msg_size_buf, 2, &errcode);
+        size_t send_rv = uxr_write_tcp_data_platform(&transport->platform,
+                        msg_size_buf + bytes_sent,
+                        sizeof(msg_size_buf) - bytes_sent,
+                        &errcode);
         if (0 < send_rv)
         {
             bytes_sent = (size_t)(bytes_sent + send_rv);
