@@ -267,7 +267,7 @@ void uxr_handle_shared_memory()
                                 &sample_identity,
                                 &item->data,
                                 item->data_size,
-                                uxr_sm_map.entities[j].session->on_topic_args);
+                                uxr_sm_map.entities[j].session->on_request_args);
                         }
                         break;
                     }
@@ -285,7 +285,7 @@ void uxr_handle_shared_memory()
                                     sample_identity.writer_guid.guidPrefix.data,
                                     sizeof(uxr_sm_map.entities[j].session->info.key))
                                     && uxr_sm_map.entities[j].object_id.id ==
-                                    (sample_identity.writer_guid.entityId.entityKey[1] >> 8) +
+                                    ((uint16_t)sample_identity.writer_guid.entityId.entityKey[1] << 8) +
                                     sample_identity.writer_guid.entityId.entityKey[0]
                                     && sample_identity.writer_guid.entityId.entityKind ==
                                     uxr_sm_map.entities[j].object_id.type)
@@ -299,7 +299,7 @@ void uxr_handle_shared_memory()
                                     (uint16_t)sample_identity.sequence_number.low,
                                     &item->data,
                                     (size_t)item->data_size,
-                                    uxr_sm_map.entities[j].session->on_topic_args);
+                                    uxr_sm_map.entities[j].session->on_reply_args);
                             }
                         }
                         break;
