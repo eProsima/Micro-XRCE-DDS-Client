@@ -510,7 +510,7 @@ bool uxr_run_session_until_one_status(
 
     do
     {
-        listen_message_reliably(session, timeout_ms);
+        listen_message_reliably(session, remaining_time);
         remaining_time = timeout_ms - (int)(uxr_millis() - start_timestamp);
         for (unsigned i = 0; i < list_size && !status_confirmed; ++i)
         {
